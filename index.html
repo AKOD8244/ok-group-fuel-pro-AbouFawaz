@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0b0b">
+<title>OK GROUP Fuel Pro</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:radial-gradient(circle at top,#242424,#070707 45%,#000);color:#fff;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:18px}.app{width:100%;max-width:520px;background:linear-gradient(180deg,#151515,#080808);border:1px solid #333;border-radius:28px;padding:22px;box-shadow:0 25px 70px rgba(0,0,0,.65)}.brand{text-align:center;margin-bottom:18px;padding:16px;border-radius:22px;background:linear-gradient(135deg,#111,#1d1d1d);border:1px solid #333}.brand h1{margin:0;color:#d4af37;font-size:34px;letter-spacing:2px}.brand p{margin:6px 0 0;color:#aaa;font-size:13px;letter-spacing:1px}.sub{color:#aaa;font-size:14px;margin-bottom:18px;line-height:1.4;text-align:center}.card{background:#0d0d0d;border:1px solid #2c2c2c;border-radius:24px;padding:18px;margin-bottom:16px}.tank{position:relative;height:130px;border:3px solid #777;border-radius:80px;overflow:hidden;background:#111;box-shadow:inset 0 0 24px rgba(255,255,255,.06)}.fuel{position:absolute;bottom:0;left:0;height:0;width:100%;background:linear-gradient(180deg,#f2d56b,#d4af37 45%,#8a6d13);transition:height .35s}.shine{position:absolute;inset:12px 20px auto 20px;height:22px;border-radius:999px;background:rgba(255,255,255,.12);filter:blur(1px)}.percent-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:bold;text-shadow:0 3px 10px #000}.result{text-align:center;margin-top:18px}.liters{color:#d4af37;font-size:42px;font-weight:bold;line-height:1}.small{color:#ccc;margin-top:8px;font-size:15px}label{display:block;color:#bbb;font-size:13px;margin:12px 0 8px}input,select{width:100%;padding:14px;border-radius:16px;border:1px solid #555;background:#1f1f1f;color:white;font-size:18px;outline:none}input.big{text-align:center;font-size:28px;padding:18px}input:disabled,select:disabled,button:disabled{opacity:.55}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}button{width:100%;margin-top:14px;padding:14px;font-size:16px;font-weight:bold;border:0;border-radius:16px;background:#d4af37;color:#111;cursor:pointer}.ghost{background:#1f1f1f;color:#ddd;border:1px solid #444}.danger{background:#3b1616;color:#ff9b9b;border:1px solid #6a2b2b}.status{margin-top:16px;padding:14px;border-radius:16px;background:#1b1b1b;border:1px solid #333;text-align:center;font-weight:bold}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.stat{background:#111;border:1px solid #303030;border-radius:18px;padding:14px;text-align:center}.stat .name{color:#888;font-size:12px;margin-bottom:6px}.stat .value{font-size:18px;font-weight:bold}.footer{color:#777;text-align:center;font-size:12px;margin-top:18px;line-height:1.4}.msg{color:#7CFF8A;font-size:13px;text-align:center;margin-top:10px;min-height:18px}.lockBox{padding:14px;border-radius:18px;background:#141414;border:1px solid #333;margin-bottom:14px}.lockStatus{text-align:center;font-weight:bold;margin-bottom:10px;color:#ffb84d}.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="brand"><h1>OK GROUP</h1><p>FUEL STATION · TANK CALCULATOR</p></div>
+ <div class="sub" id="tankInfo">Horizontal tank calculator</div>
+
+ <div class="card">
+  <label>Select saved tank</label>
+  <select id="tankSelect" onchange="loadSelectedTank()" disabled></select>
+
+  <div class="lockBox">
+   <div class="lockStatus" id="lockStatus">Tank settings are locked</div>
+   <label>Password to unlock saved tanks and tank dimensions</label>
+   <input type="password" id="passwordInput" placeholder="Enter password" inputmode="numeric">
+   <button onclick="unlockSettings()">Unlock</button>
+   <button class="ghost hidden" id="lockButton" onclick="lockSettings()">Lock Again</button>
+  </div>
+
+  <div class="grid">
+   <div><label>Radius (m)</label><input class="big" type="text" id="radiusInput" value="1.25" inputmode="decimal" oninput="updateFromDimensions()" disabled></div>
+   <div><label>Length (m)</label><input class="big" type="text" id="lengthInput" value="5" inputmode="decimal" oninput="updateFromDimensions()" disabled></div>
+  </div>
+  <label>Tank name</label><input type="text" id="tankNameInput" value="Main Tank" disabled>
+  <button id="saveButton" onclick="saveTank()" disabled>Save / Update Tank</button>
+  <button id="deleteButton" class="danger" onclick="deleteTank()" disabled>Delete Selected Tank</button>
+  <div class="msg" id="saveMessage"></div>
+ </div>
+
+ <div class="card">
+  <div class="tank"><div class="fuel" id="fuel"></div><div class="shine"></div><div class="percent-center" id="percentText">0.0%</div></div>
+  <div class="result"><div class="liters" id="litersText">0.0 L</div><div class="small" id="heightText">Height: 0.0 cm</div></div>
+ </div>
+
+ <div class="card">
+  <label>Fuel height in centimeters</label>
+  <input class="big" type="text" id="heightInput" value="" inputmode="decimal" placeholder="Type height, example 22.7" oninput="syncFromInput()">
+  <button onclick="calculateManual()">Calculate</button>
+
+  <div class="status" id="statusBox">Enter fuel height manually</div>
+  <div class="stats">
+   <div class="stat"><div class="name">Remaining</div><div class="value" id="remainingText">0.0 L</div></div>
+   <div class="stat"><div class="name">Empty Space</div><div class="value" id="emptyText">0.0 L</div></div>
+   <div class="stat"><div class="name">Capacity</div><div class="value" id="capacityText">0.0 L</div></div>
+   <div class="stat"><div class="name">Max Height</div><div class="value" id="diameterText">0.0 cm</div></div>
+  </div>
+ </div>
+
+ <div class="footer">Height accepts decimals like 1.2, 1.5, or 22.7 cm. Open the app once online after updating, then it works offline.</div>
+</div>
+
+<script>
+var ADMIN_PASSWORD="8244",settingsUnlocked=false,tanks=[],currentTankId=null;
+function toNum(v){return Number(String(v).replace(",","."))}
+function defaultTanks(){return[{id:"main",name:"Main Tank",radius:1.25,length:5}]}
+function loadTanks(){var s=localStorage.getItem("okGroupFuelTanks");tanks=s?JSON.parse(s):defaultTanks();if(!tanks.length)tanks=defaultTanks();currentTankId=localStorage.getItem("okGroupCurrentTank")||tanks[0].id;renderTankSelect();loadSelectedTank(true);applyLockState()}
+function persistTanks(){localStorage.setItem("okGroupFuelTanks",JSON.stringify(tanks));localStorage.setItem("okGroupCurrentTank",currentTankId)}
+function applyLockState(){var locked=!settingsUnlocked;["tankSelect","radiusInput","lengthInput","tankNameInput","saveButton","deleteButton"].forEach(id=>document.getElementById(id).disabled=locked);document.getElementById("lockButton").classList.toggle("hidden",locked);document.getElementById("lockStatus").textContent=locked?"Tank settings are locked":"Tank settings are unlocked";document.getElementById("lockStatus").style.color=locked?"#ffb84d":"#7CFF8A"}
+function unlockSettings(){if(document.getElementById("passwordInput").value===ADMIN_PASSWORD){settingsUnlocked=true;document.getElementById("passwordInput").value="";applyLockState();showMessage("Unlocked")}else showMessage("Wrong password")}
+function lockSettings(){settingsUnlocked=false;applyLockState();showMessage("Locked")}
+function renderTankSelect(){var s=document.getElementById("tankSelect");s.innerHTML="";tanks.forEach(t=>{var o=document.createElement("option");o.value=t.id;o.textContent=t.name+" · R "+t.radius+" m · L "+t.length+" m";s.appendChild(o)});s.value=currentTankId}
+function getCurrentTank(){return tanks.find(t=>t.id===currentTankId)||tanks[0]}
+function loadSelectedTank(initial){currentTankId=document.getElementById("tankSelect").value||currentTankId;var t=getCurrentTank();document.getElementById("tankNameInput").value=t.name;document.getElementById("radiusInput").value=t.radius;document.getElementById("lengthInput").value=t.length;persistTanks();updateFromDimensions();if(!initial)showMessage("Tank loaded")}
+function saveTank(){if(!settingsUnlocked){showMessage("Enter password first");return}var name=document.getElementById("tankNameInput").value.trim()||"Unnamed Tank",radius=toNum(document.getElementById("radiusInput").value),length=toNum(document.getElementById("lengthInput").value);if(!radius||!length||radius<=0||length<=0){showMessage("Enter valid radius and length");return}var e=getCurrentTank();e.name=name;e.radius=radius;e.length=length;persistTanks();renderTankSelect();updateFromDimensions();showMessage("Tank saved")}
+function deleteTank(){if(!settingsUnlocked){showMessage("Enter password first");return}if(tanks.length<=1){showMessage("Keep at least one tank");return}tanks=tanks.filter(t=>t.id!==currentTankId);currentTankId=tanks[0].id;persistTanks();renderTankSelect();loadSelectedTank();showMessage("Tank deleted")}
+function showMessage(txt){var m=document.getElementById("saveMessage");m.textContent=txt;setTimeout(()=>m.textContent="",1800)}
+function capacityLiters(){var r=toNum(document.getElementById("radiusInput").value),L=toNum(document.getElementById("lengthInput").value);return Math.PI*r*r*L*1000}
+function maxHeightCm(){return 2*toNum(document.getElementById("radiusInput").value)*100}
+function litersFromHeight(heightCm){var r=toNum(document.getElementById("radiusInput").value),L=toNum(document.getElementById("lengthInput").value),h=heightCm/100,cap=capacityLiters();if(h<=0)return 0;if(h>=2*r)return cap;var V=L*(r*r*Math.acos((r-h)/r)-(r-h)*Math.sqrt((2*r*h)-(h*h)));return V*1000}
+function fmt(n){return Number(n).toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1})}
+function updateFromDimensions(){var max=maxHeightCm();if(!isFinite(max)||max<=0)return;var name=document.getElementById("tankNameInput").value||"Tank",r=toNum(document.getElementById("radiusInput").value),L=toNum(document.getElementById("lengthInput").value);document.getElementById("tankInfo").textContent=name+" · Radius "+r+" m · Length "+L+" m";document.getElementById("capacityText").innerHTML=fmt(capacityLiters())+" L";document.getElementById("diameterText").innerHTML=max.toFixed(1)+" cm";calculateManual()}
+function update(heightCm){var max=maxHeightCm();heightCm=toNum(heightCm);if(isNaN(heightCm)){setStatus("Enter fuel height manually","#d4af37");return}if(heightCm<0)heightCm=0;if(heightCm>max)heightCm=max;var cap=capacityLiters(),lit=litersFromHeight(heightCm),pct=cap>0?lit/cap*100:0,empty=cap-lit;document.getElementById("fuel").style.height=pct+"%";document.getElementById("percentText").innerHTML=pct.toFixed(1)+"%";document.getElementById("litersText").innerHTML=fmt(lit)+" L";document.getElementById("heightText").innerHTML="Height: "+heightCm.toFixed(1)+" cm";document.getElementById("remainingText").innerHTML=fmt(lit)+" L";document.getElementById("emptyText").innerHTML=fmt(empty)+" L";document.getElementById("capacityText").innerHTML=fmt(cap)+" L";document.getElementById("diameterText").innerHTML=max.toFixed(1)+" cm";if(pct<=5)setStatus("Critical level","#ff5c5c");else if(pct<=20)setStatus("Low fuel level","#ffb84d");else if(pct>=95)setStatus("Tank almost full","#7CFF8A");else setStatus("Normal fuel level","#d4af37")}
+function setStatus(txt,color){var st=document.getElementById("statusBox");st.innerHTML=txt;st.style.color=color}
+function syncFromInput(){update(document.getElementById("heightInput").value)}
+function calculateManual(){update(document.getElementById("heightInput").value)}
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").then(function(reg){reg.update();}));
+loadTanks();
+</script>
+</body></html>
